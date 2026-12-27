@@ -1,7 +1,7 @@
+import unittest
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
-import unittest
 
 from summarize import read_rows, summarize
 
@@ -35,6 +35,12 @@ class ResultTests(unittest.TestCase):
             summarize(rows)
         self.assertIn("split minus mix | +7.73 pp", stream.getvalue())
         self.assertIn("split minus mix | -0.72 pp", stream.getvalue())
+
+    def test_invalid_metrics(self):
+        rows = read_rows(RESULTS / "pilot.csv")
+        for value in ("nan", "-0.01", "82"):
+            with self.assertRaisesRegex(ValueError, "between zero and one"):
+                summarize([dict(rows[0], macro_f1=value)])
 
     def test_guard_against_mixed_or_repeated_runs(self):
         rows = read_rows(RESULTS / "pilot.csv")

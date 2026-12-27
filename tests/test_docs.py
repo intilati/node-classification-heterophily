@@ -1,5 +1,6 @@
 """Check that a reader can follow local links and execute a valid notebook."""
 
+import ast
 import json
 import re
 import unittest
@@ -42,6 +43,30 @@ class DocumentationTests(unittest.TestCase):
             self.assertFalse(
                 any(output["output_type"] == "error" for output in cell["outputs"])
             )
+
+    def test_notebook_functions_match_source(self):
+        def definitions(source):
+            return {
+                item.name: ast.dump(item)
+                for item in ast.parse(source).body
+                if isinstance(item, (ast.FunctionDef, ast.ClassDef))
+            }
+
+        doc = json.loads(
+            (ROOT / "notebooks/When_Do_Neighbours_Help.ipynb").read_text(
+                encoding="utf-8"
+            )
+        )
+        notebook = {}
+        for cell in doc["cells"]:
+            if cell["cell_type"] == "code":
+                notebook.update(definitions("".join(cell["source"])))
+        for module in ("graph_data.py", "models.py", "study.py", "summarize.py"):
+            for key, body in definitions(
+                (ROOT / module).read_text(encoding="utf-8")
+            ).items():
+                with self.subTest(module=module, name=key):
+                    self.assertEqual(notebook[key], body)
 
     def test_figures(self):
         for figure in (ROOT / "docs").glob("*.svg"):

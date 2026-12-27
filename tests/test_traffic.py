@@ -23,19 +23,23 @@ class TrafficTests(unittest.TestCase):
         self.assertEqual(result["flags"][0]["annotation"], 4)
 
     def test_cross_frame_edges_and_crowds(self):
-        frames = [dict(id=j, width=120, height=100) for j in (1, 2, 3)]
+        frames = [{"id": j, "width": 120, "height": 100} for j in (1, 2, 3)]
         anns = [
-            dict(
-                id=j,
-                image_id=j,
-                category_id=4,
-                iscrowd=int(j == 3),
-                bbox=[0, 0, 15, 20],
-            )
+            {
+                "id": j,
+                "image_id": j,
+                "category_id": 4,
+                "iscrowd": int(j == 3),
+                "bbox": [0, 0, 15, 20],
+            }
             for j in (1, 2, 3)
         ]
         result = audit(
-            dict(images=frames, annotations=anns, categories=[dict(id=4, name="car")])
+            {
+                "images": frames,
+                "annotations": anns,
+                "categories": [{"id": 4, "name": "car"}],
+            }
         )
         self.assertTrue(all(not g["edges"] for g in result["graphs"]))
         self.assertEqual(result["valid_boxes_by_label"], {"car": 2})

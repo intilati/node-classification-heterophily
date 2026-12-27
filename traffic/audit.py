@@ -38,11 +38,12 @@ def audit(doc, k=2):
     cats = index(doc["categories"])
     anns = index(doc["annotations"])
     flags, grouped, counts = [], defaultdict(list), Counter()
+
+    def flag(iid, aid, reason):
+        flags.append({"image": iid, "annotation": aid, "issue": reason})
+
     for aid, a in anns.items():
         iid, cid = a["image_id"], a["category_id"]
-
-        def flag(reason):
-            flags.append({"image": iid, "annotation": aid, "issue": reason})
 
         if (
             type(iid) is not int
@@ -50,7 +51,7 @@ def audit(doc, k=2):
             or iid not in images
             or cid not in cats
         ):
-            flag("unknown image or category")
+            flag(iid, aid, "unknown image or category")
             continue
         w, h = images[iid]["width"], images[iid]["height"]
         box = a.get("bbox")
@@ -59,14 +60,14 @@ def audit(doc, k=2):
             and len(box) == 4
             and all(type(v) in (float, int) and math.isfinite(v) for v in box)
         ):
-            flag("invalid bbox format")
+            flag(iid, aid, "invalid bbox format")
             continue
         x, y, bw, bh = box
         if min(bw, bh) <= 0 or min(x, y) < 0 or x + bw > w + 1e-5 or y + bh > h + 1e-5:
-            flag("check boundary or nonpositive area")
+            flag(iid, aid, "check boundary or nonpositive area")
             continue
         if a.get("iscrowd", 0):
-            flag("crowd region excluded from object graph")
+            flag(iid, aid, "crowd region excluded from object graph")
             continue
         counts[cats[cid]["name"]] += 1
         grouped[iid].append(a)
@@ -107,8 +108,10 @@ def audit(doc, k=2):
                 }
             )
         edges = set()
-        for i in xy:
-            ranked = sorted((math.dist(xy[i], xy[j]), j) for j in xy if i != j)
+        for i, center in xy.items():
+            ranked = sorted(
+                (math.dist(center, point), j) for j, point in xy.items() if i != j
+            )
             for _, j in ranked[:k]:
                 edges.add(tuple(sorted((i, j))))
         graphs.append({"image_id": iid, "nodes": nodes, "edges": sorted(edges)})

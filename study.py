@@ -67,14 +67,14 @@ def fit(kind, f, s, y, masks, classes, seed, epochs=80):
     with torch.no_grad():
         pred = model(f, s)[te].argmax(1)
     acc, f1 = metrics(pred, y[te], classes)
-    return dict(
-        model=kind,
-        params=sum(v.numel() for v in model.parameters()),
-        best_epoch=best_epoch,
-        val_ce=best,
-        test_acc=acc,
-        macro_f1=f1,
-    )
+    return {
+        "model": kind,
+        "params": sum(v.numel() for v in model.parameters()),
+        "best_epoch": best_epoch,
+        "val_ce": best,
+        "test_acc": acc,
+        "macro_f1": f1,
+    }
 
 
 def run(name, splits, models, data, output, epochs=80, seed=2026):
@@ -89,7 +89,12 @@ def run(name, splits, models, data, output, epochs=80, seed=2026):
         f = features(x, selection[0], p, s, seed + split)
         for kind in models:
             start = time.monotonic()
-            row = dict(dataset=name, split=split, seed=seed + split, epochs=epochs)
+            row = {
+                "dataset": name,
+                "split": split,
+                "seed": seed + split,
+                "epochs": epochs,
+            }
             row.update(fit(kind, f, s, y, selection, classes, seed + split, epochs))
             path = (
                 output

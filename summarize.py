@@ -2,9 +2,9 @@
 
 import argparse
 import csv
+import statistics as st
 from collections import defaultdict
 from pathlib import Path
-import statistics as st
 
 
 def read_rows(root):
@@ -18,43 +18,36 @@ def read_rows(root):
     return rows
 
 
+def format_metric(rows, key):
+    percentages = [float(row[key]) * 100 for row in rows]
+    center = f"{st.mean(percentages):.2f}"
+    if len(percentages) == 1:
+        return center
+    return f"{center} ± {st.stdev(percentages):.2f}"
+
+
 def summarize(rows):
     groups = defaultdict(lambda: defaultdict(dict))
     for row in rows:
+        if any(not 0.0 <= float(row[k]) <= 1.0 for k in ("test_acc", "macro_f1")):
+            raise ValueError("Expected metrics between zero and one")
         data, model = row["dataset"], row["model"]
         key = int(row["split"]), int(row["seed"]), int(row["epochs"])
         if key in groups[data][model]:
             raise ValueError("Duplicate run")
         groups[data][model][key] = row
     for data, models in sorted(groups.items()):
-        if (
-            len(
-                {
-                    int(run["epochs"])
-                    for runs in models.values()
-                    for run in runs.values()
-                }
-            )
-            > 1
-        ):
+        dataset_rows = [row for runs in models.values() for row in runs.values()]
+        if len({int(row["epochs"]) for row in dataset_rows}) != 1:
             raise ValueError("Use a separate results directory for each epoch budget")
-        if len({v["params"] for runs in models.values() for v in runs.values()}) > 1:
+        if len({int(row["params"]) for row in dataset_rows}) != 1:
             raise ValueError("Parameter budgets do not match")
         print(f"\n{data}     |  Mean ± sample SD in %")
         print(f"{'model':<12} {'runs':>5} {'accuracy':>17} {'macro F1':>17}")
         for name, values in sorted(models.items()):
-
-            def stat(metric):
-                x = [float(row[metric]) * 100 for row in values.values()]
-                return (
-                    f"{st.mean(x):.2f} ± {st.stdev(x):.2f}"
-                    if len(x) > 1
-                    else f"{x[0]:.2f}"
-                )
-
-            print(
-                f"{name:<12} {len(values):>5} {stat('test_acc'):>17} {stat('macro_f1'):>17}"
-            )
+            acc = format_metric(values.values(), "test_acc")
+            f1 = format_metric(values.values(), "macro_f1")
+            print(f"{name:<12} {len(values):>5} {acc:>17} {f1:>17}")
         if "split" in models:
             for other in ("mix", "self", "shuffle"):
                 common = sorted(models["split"].keys() & models.get(other, {}).keys())
