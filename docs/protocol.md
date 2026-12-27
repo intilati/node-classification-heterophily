@@ -37,6 +37,10 @@ This is a transductive experiment. All node features and edges are visible, but 
 - Use the restored model to compute test accuracy and unweighted macro F1. Scores in CSV files are fractions. Multiply by 100 to obtain percentages.
 - Subtract accuracies on matched dataset, split, seed and epoch combinations before averaging the differences. Sample deviations describe variation across runs. The splits overlap and the seed changes with the split.
 
+## Run history
+
+The original [pilot](../results/pilot.md) used splits 0–3. The [follow-up](../results/summary.md) kept the training settings fixed and used splits 4–9. The pilot and Roman Empire splits 4–6 ran with the initial single-file implementation. The remaining runs used the modular implementation in this repository. The refactor moved graph loading and model definitions into separate modules, added data checks and changed output filenames. Both versions use the same forward pass and training rule. The standalone notebook reproduces the pilot’s first paired comparison.
+
 ## Reproduction
 
 The reference environment was Linux x86-64 with CPython 3.12, PyTorch 2.7.1+cpu and NumPy 2.3.5. Different library versions and thread counts can affect floating-point arithmetic. The commands preserve the thread settings used in the CPU runs.
