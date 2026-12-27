@@ -50,3 +50,19 @@ class ResultTests(unittest.TestCase):
             summarize([rows[0], dict(rows[1], epochs="5")])
         with self.assertRaisesRegex(ValueError, "Parameter"):
             summarize([rows[0], dict(rows[1], params="10")])
+
+    def test_three_seeds_are_not_three_independent_splits(self):
+        from summarize import format_metric, paired_differences
+
+        a = [
+            dict(split=split, seed=seed, test_acc=score)
+            for split, scores in enumerate(((0.3, 0.4, 0.5), (0.8, 0.9, 1.0)))
+            for seed, score in enumerate(scores)
+        ]
+        b = [dict(r, test_acc=0.5) for r in reversed(a)]
+        self.assertEqual(format_metric(a, "test_acc"), "65.00 ± 35.36")
+        diff = paired_differences(a, b)
+        self.assertAlmostEqual(diff[0], -10)
+        self.assertAlmostEqual(diff[1], 40)
+        with self.assertRaisesRegex(ValueError, "matching splits and seeds"):
+            paired_differences(a, b[:-1])

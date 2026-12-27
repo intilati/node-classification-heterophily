@@ -1,4 +1,4 @@
-"""Summarise per-run files, retaining matched split IDs for paired differences."""
+"""Average repeated seeds within each split before comparing models."""
 
 import argparse
 import csv
@@ -18,51 +18,73 @@ def read_rows(root):
     return rows
 
 
+def by_split(rows, key="test_acc"):
+    scores = defaultdict(dict)
+    for row in rows:
+        value = float(row[key])
+        if not 0 <= value <= 1:
+            raise ValueError("Expected metrics between zero and one")
+        split, seed = int(row["split"]), int(row["seed"])
+        if seed in scores[split]:
+            raise ValueError("Duplicate run")
+        scores[split][seed] = 100 * value
+    return scores
+
+
+def split_means(rows, key="test_acc"):
+    return {i: st.mean(group.values()) for i, group in by_split(rows, key).items()}
+
+
 def format_metric(rows, key):
-    percentages = [float(row[key]) * 100 for row in rows]
-    center = f"{st.mean(percentages):.2f}"
-    if len(percentages) == 1:
+    values = list(split_means(rows, key).values())
+    center = f"{st.mean(values):.2f}"
+    if len(values) == 1:
         return center
-    return f"{center} ± {st.stdev(percentages):.2f}"
+    return f"{center} ± {st.stdev(values):.2f}"
+
+
+def paired_differences(left, right):
+    a, b = by_split(left), by_split(right)
+    if a.keys() != b.keys() or any(a[i].keys() != b[i].keys() for i in a):
+        raise ValueError("Models must have matching splits and seeds")
+    return [st.mean(a[i][s] - b[i][s] for s in a[i]) for i in sorted(a)]
 
 
 def summarize(rows):
-    groups = defaultdict(lambda: defaultdict(dict))
+    groups = defaultdict(lambda: defaultdict(list))
     for row in rows:
-        if any(not 0.0 <= float(row[k]) <= 1.0 for k in ("test_acc", "macro_f1")):
-            raise ValueError("Expected metrics between zero and one")
-        data, model = row["dataset"], row["model"]
-        key = int(row["split"]), int(row["seed"]), int(row["epochs"])
-        if key in groups[data][model]:
-            raise ValueError("Duplicate run")
-        groups[data][model][key] = row
+        groups[row["dataset"]][row["model"]].append(row)
     for data, models in sorted(groups.items()):
-        dataset_rows = [row for runs in models.values() for row in runs.values()]
-        if len({int(row["epochs"]) for row in dataset_rows}) != 1:
+        dataset_rows = [r for runs in models.values() for r in runs]
+        if len({int(r["epochs"]) for r in dataset_rows}) != 1:
             raise ValueError("Use a separate results directory for each epoch budget")
-        if len({int(row["params"]) for row in dataset_rows}) != 1:
+        budgets = {
+            int(r["params"]) + (32 if r["model"] == "sage" else 0) for r in dataset_rows
+        }
+        if len(budgets) != 1:
             raise ValueError("Parameter budgets do not match")
-        print(f"\n{data}     |  Mean ± sample SD in %")
+        print(f"\n{data} | mean ± sample SD across splits (%)")
         print(f"{'model':<12} {'runs':>5} {'accuracy':>17} {'macro F1':>17}")
         for name, values in sorted(models.items()):
-            acc = format_metric(values.values(), "test_acc")
-            f1 = format_metric(values.values(), "macro_f1")
+            acc = format_metric(values, "test_acc")
+            f1 = format_metric(values, "macro_f1")
             print(f"{name:<12} {len(values):>5} {acc:>17} {f1:>17}")
         if "split" in models:
-            for other in ("mix", "self", "shuffle"):
-                common = sorted(models["split"].keys() & models.get(other, {}).keys())
-                if common:
-                    diff = [
-                        100
-                        * (
-                            float(models["split"][j]["test_acc"])
-                            - float(models[other][j]["test_acc"])
-                        )
-                        for j in common
-                    ]
+            for other in (
+                "mix",
+                "self",
+                "shuffle",
+                "sage",
+                "gcn",
+                "self48",
+                "self16",
+                "neighbors",
+            ):
+                if other in models:
+                    diff = paired_differences(models["split"], models[other])
                     print(
                         f"split minus {other} | {st.mean(diff):+.2f} pp | "
-                        f"positive on {sum(x > 0 for x in diff)}/{len(diff)} matched runs"
+                        f"positive on {sum(x > 0 for x in diff)}/{len(diff)} splits"
                     )
 
 

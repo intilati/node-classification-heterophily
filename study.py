@@ -1,4 +1,4 @@
-"""Train the five fixed-width models on a graph. Default: Roman Empire, split 0."""
+"""Train node classifiers. Defaults to the six main models on Roman Empire split 0."""
 
 import argparse
 import csv
@@ -9,7 +9,7 @@ import torch
 import torch.nn.functional as F
 
 from graph_data import HASHES, features, load_graph, operators
-from models import MODELS, Classifier
+from models import CORE, MODELS, Classifier
 
 
 def metrics(pred, truth, classes):
@@ -33,10 +33,11 @@ def fit(kind, f, s, y, masks, classes, seed, epochs=80):
         "self": ["self"],
         "mix": ["mix"],
         "gcn": ["gcn"],
+        "sage": ["self", "mean", "p"],
         "neighbors": ["mean"],
         "shuffle": ["self", "shuffle"],
     }.get(kind, ["self", "mean"])
-    local = kind != "gcn"
+    local = kind not in ("gcn", "sage")
     train_f = {k: f[k][tr] if local else f[k] for k in keys}
     valid_f = {k: f[k][va] if local else f[k] for k in keys}
     train_y, valid_y = y[tr], y[va]
@@ -77,7 +78,10 @@ def fit(kind, f, s, y, masks, classes, seed, epochs=80):
     }
 
 
-def run(name, splits, models, data, output, epochs=80, seed=2026):
+def run(name, splits, models, data, output, epochs=80, seed=2026, *, seeds=None):
+    """Use a fixed seed list per split or the original single seed plus split ID."""
+    if seeds is not None and (not seeds or len(set(seeds)) != len(seeds)):
+        raise ValueError("Provide at least one seed and no duplicates")
     x, y, edges, masks = load_graph(name, data)
     p, s = operators(len(y), edges)
     classes = int(y.max()) + 1
@@ -86,30 +90,30 @@ def run(name, splits, models, data, output, epochs=80, seed=2026):
     print(name, len(y), "nodes,", len(edges), "edges", flush=True)
     for split in splits:
         selection = tuple(m[split] for m in masks)
-        f = features(x, selection[0], p, s, seed + split)
-        for kind in models:
-            start = time.monotonic()
-            row = {
-                "dataset": name,
-                "split": split,
-                "seed": seed + split,
-                "epochs": epochs,
-            }
-            row.update(fit(kind, f, s, y, selection, classes, seed + split, epochs))
-            path = (
-                output
-                / f"{name}_{split:02d}_{kind}_seed{seed + split}_epochs{epochs}.csv"
-            )
-            with path.open("w", newline="") as stream:
-                writer = csv.DictWriter(stream, fieldnames=list(row))
-                writer.writeheader()
-                writer.writerow(row)
-            print(
-                f"{name} {split} {kind:10s} acc={row['test_acc']:.4f} "
-                f"F1={row['macro_f1']:.4f} {time.monotonic() - start:.2f}s",
-                flush=True,
-            )
-        del f
+        for trial in seeds if seeds is not None else [seed + split]:
+            f = features(x, selection[0], p, s, trial)
+            for kind in models:
+                start = time.monotonic()
+                row = {
+                    "dataset": name,
+                    "split": split,
+                    "seed": trial,
+                    "epochs": epochs,
+                }
+                row.update(fit(kind, f, s, y, selection, classes, trial, epochs))
+                path = (
+                    output / f"{name}_{split:02d}_{kind}_seed{trial}_epochs{epochs}.csv"
+                )
+                with path.open("w", newline="") as stream:
+                    writer = csv.DictWriter(stream, fieldnames=list(row))
+                    writer.writeheader()
+                    writer.writerow(row)
+                print(
+                    f"{name} {split} seed={trial} {kind:10s} acc={row['test_acc']:.4f} "
+                    f"F1={row['macro_f1']:.4f} {time.monotonic() - start:.2f}s",
+                    flush=True,
+                )
+            del f
 
 
 if __name__ == "__main__":
@@ -118,12 +122,16 @@ if __name__ == "__main__":
         "--datasets", nargs="+", choices=HASHES, default=["roman_empire"]
     )
     parser.add_argument("--splits", type=int, nargs="+", choices=range(10), default=[0])
-    parser.add_argument("--models", nargs="+", choices=MODELS, default=list(MODELS[:5]))
+    parser.add_argument("--models", nargs="+", choices=MODELS, default=CORE)
     parser.add_argument("--data", default="data")
     parser.add_argument("--output", default="runs")
     parser.add_argument("--epochs", type=int, default=80)
-    parser.add_argument("--seed", type=int, default=2026)
-    parser.add_argument("--threads", type=int, default=2)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument(
+        "--seed", type=int, default=2026, help="Legacy base seed (plus split ID)"
+    )
+    group.add_argument("--seeds", type=int, nargs="+", help="Same seeds on every split")
+    parser.add_argument("--threads", type=int, default=1)
     args = parser.parse_args()
     if args.threads < 1:
         parser.error("threads must be positive")
@@ -139,4 +147,5 @@ if __name__ == "__main__":
             args.output,
             args.epochs,
             args.seed,
+            seeds=args.seeds,
         )

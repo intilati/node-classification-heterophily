@@ -106,6 +106,7 @@ def features(x, train_mask, p, s, seed):
     mean = torch.sparse.mm(p, z)
     perm = torch.randperm(len(z), generator=torch.Generator().manual_seed(seed + 10000))
     return {
+        "p": p,
         "self": z,
         "mean": mean,
         "mix": (z + mean) / 2,
