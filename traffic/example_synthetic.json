@@ -1,0 +1,11 @@
+{
+  "info": {"description": "Synthetic test fixture only. No real photographs or labels."},
+  "images": [{"id": 1, "file_name": "synthetic.jpg", "width": 640, "height": 360}],
+  "categories": [{"id": 1, "name": "auto_rickshaw"}, {"id": 2, "name": "pedestrian"}],
+  "annotations": [
+    {"id": 1, "image_id": 1, "category_id": 1, "bbox": [40, 60, 130, 150]},
+    {"id": 2, "image_id": 1, "category_id": 1, "bbox": [42, 60, 130, 150]},
+    {"id": 3, "image_id": 1, "category_id": 2, "bbox": [507, 112, 40, 100]},
+    {"id": 4, "image_id": 1, "category_id": 2, "bbox": [620, 110, 50, 100]}
+  ]
+}
