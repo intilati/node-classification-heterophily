@@ -53,8 +53,6 @@ See the [experiment protocol](docs/protocol.md) for the full commands, mathemati
 | [build_results.py](build_results.py) | Generate the ten-split tables and chart from the two CSVs |
 | [tests](tests) | Check numerical behaviour on tiny graphs and validate the saved measurements |
 
-A separate [traffic scene graph example](traffic/README.md) builds a graph from COCO annotations and flags questionable boxes. It uses synthetic data and is independent of the benchmark results.
-
 ## Related work
 
 The split model applies the idea of separate node and neighbour representations studied by [Zhu et al. (2020)](https://arxiv.org/abs/2006.11468). [Kipf and Welling (2017)](https://arxiv.org/abs/1609.02907) describe the GCN baseline. Both datasets and the official masks come from [Platonov et al. (2023)](https://arxiv.org/abs/2302.11640). This study uses its own training protocol, so compare the models within this study.

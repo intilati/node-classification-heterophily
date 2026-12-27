@@ -10,6 +10,3 @@ data/
 *.npz
 runs/
 *_runs/
-audit.json
-example_audit.json
-traffic/private/

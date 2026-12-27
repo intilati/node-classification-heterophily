@@ -16,7 +16,6 @@ class DocumentationTests(unittest.TestCase):
             ROOT / "README.md",
             *ROOT.glob("docs/*.md"),
             *ROOT.glob("results/*.md"),
-            ROOT / "traffic/README.md",
         ]:
             for target in re.findall(
                 r"\]\(([^)]+)\)", path.read_text(encoding="utf-8")
