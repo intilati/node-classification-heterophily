@@ -5,7 +5,7 @@ from pathlib import Path
 
 from summarize import read_rows, summarize
 
-RESULTS = Path(__file__).resolve().parents[1] / "results"
+RESULTS = Path(__file__).resolve().parents[1] / "results" / "archive"
 
 
 def check_grid(test, rows, split_ids):
@@ -55,7 +55,7 @@ class ResultTests(unittest.TestCase):
         from summarize import format_metric, paired_differences
 
         a = [
-            dict(split=split, seed=seed, test_acc=score)
+            {"split": split, "seed": seed, "test_acc": score}
             for split, scores in enumerate(((0.3, 0.4, 0.5), (0.8, 0.9, 1.0)))
             for seed, score in enumerate(scores)
         ]

@@ -1,156 +1,206 @@
-"""Build the published comparison from the original pilot and follow-up CSVs."""
+"""Check the complete experiment, then rebuild the split summaries and figure."""
 
 import argparse
+import csv
+import math
 import statistics as st
+from collections import defaultdict
+from itertools import product
 from pathlib import Path
 
-from summarize import format_metric, read_rows
+from summarize import by_split, format_metric, paired_differences, read_rows
 
+ROOT = Path(__file__).resolve().parent
 DATA = {"roman_empire": "Roman Empire", "amazon_ratings": "Amazon Ratings"}
 MODELS = {
-    "self": "Node features only",
-    "gcn": "Two-layer GCN",
+    "self": "Node features only (64/0)",
+    "gcn": "GCN",
+    "sage": "GraphSAGE-Mean",
     "mix": "Early averaging",
-    "split": "Separate projections",
-    "shuffle": "Shuffled neighbour summaries",
+    "split": "Separate projections (32/32)",
+    "shuffle": "Shuffled neighbours",
+    "self48": "48/16",
+    "self16": "16/48",
+    "neighbors": "Neighbour mean only (0/64)",
 }
-ROOT = Path(__file__).resolve().parent
+SEEDS = (2026, 2027, 2028)
+SPLITS = range(10)
+FIELDS = [
+    "dataset",
+    "split",
+    "seed",
+    "epochs",
+    "model",
+    "params",
+    "best_epoch",
+    "val_ce",
+    "test_acc",
+    "macro_f1",
+]
 
 
 def collect(rows):
-    """Reject unpaired or mixed settings instead of silently dropping a split."""
-    grid = {(r["dataset"], r["model"], int(r["split"])): r for r in rows}
-    expected = {(d, m, i) for d in DATA for m in MODELS for i in range(10)}
-    if len(rows) != len(expected) or set(grid) != expected:
-        raise ValueError("The comparison needs one row per model, dataset and split")
-    for (ds, _, i), row in grid.items():
-        if int(row["seed"]) != 2026 + i or int(row["epochs"]) != 80:
-            raise ValueError("Unexpected seed or epoch budget")
-        if int(row["params"]) != (20434 if ds == "roman_empire" else 19589):
-            raise ValueError("Wrong parameter count")
-        if not all(0 <= float(row[key]) <= 1 for key in ("macro_f1", "test_acc")):
-            raise ValueError("Expected metric fractions")
-    return grid
-
-
-def gaps(grid, d):
-    return [
-        100
-        * (
-            float(grid[d, "split", i]["test_acc"])
-            - float(grid[d, "mix", i]["test_acc"])
+    """Require a unique row for every (dataset, model, split, seed)."""
+    expected = set(product(DATA, MODELS, SPLITS, SEEDS))
+    grid = defaultdict(list)
+    for row in rows:
+        d, m, i, seed = (
+            row["dataset"],
+            row["model"],
+            int(row["split"]),
+            int(row["seed"]),
         )
-        for i in range(10)
-    ]
+        key = d, m, i, seed
+        if key not in expected:
+            raise ValueError(f"Unexpected or duplicate run {key}")
+        expected.remove(key)
+        params = 20434 if d == "roman_empire" else 19589
+        if int(row["params"]) != params - (32 if m == "sage" else 0):
+            raise ValueError(f"Incorrect parameter count for {key}")
+        if int(row["epochs"]) != 80 or int(row["best_epoch"]) not in range(5, 81, 5):
+            raise ValueError(f"Unexpected training or checkpoint epoch for {key}")
+        loss = float(row["val_ce"])
+        if not math.isfinite(loss) or loss < 0:
+            raise ValueError(f"Invalid validation loss for {key}")
+        if not all(0 <= float(row[k]) <= 1 for k in ("test_acc", "macro_f1")):
+            raise ValueError(f"Invalid test metric for {key}")
+        grid[d, m].append(row)
+    if expected:
+        raise ValueError(f"Missing {len(expected)} runs, including {min(expected)}")
+    return dict(grid)
+
+
+def gaps(grid, d, other="mix"):
+    return paired_differences(grid[d, "split"], grid[d, other])
+
+
+def seed_sd(rows):
+    """Mean across splits of the within-split sample SD in accuracy points."""
+    return st.mean(st.stdev(g.values()) for g in by_split(rows).values())
 
 
 def markdown(grid):
     lines = [
-        "# All ten official splits",
+        "# Node Classification Under Heterophily",
         "",
-        "Splits 0–3 form the original pilot. Splits 4–9 repeat the same comparison without changing the learning rate, model width, training budget or checkpoint criterion.",
+        "[Per-run CSV](runs.csv) · [Protocol](../docs/protocol.md) · [Report](report.pdf)",
         "",
-        "[Pilot CSV](pilot.csv) · [Follow-up CSV](followup.csv) · [Protocol](../docs/protocol.md)",
+        "Each estimate uses ten official splits. Within a split, the score is the mean of three seeds (2026, 2027, 2028). The ± value is the sample standard deviation across the ten split means. Seed SD is the average of the ten within-split accuracy standard deviations in percentage points.",
         "",
-        "## Separate projections minus early averaging",
+        "## Paired differences in test accuracy",
         "",
-        "| Graph | Pilot (pp) | Follow-up (pp) | All splits (pp) | Wins / ties / losses |",
+        "Subtract the comparison model from the 32/32 model on the same split and seed. Positive values favour 32/32. Wins, ties and losses count splits after averaging the three paired differences.",
+        "",
+        "| 32/32 compared with | Roman Empire (pp) | W / T / L | Amazon Ratings (pp) | W / T / L |",
         "|---|---:|---:|---:|---:|",
     ]
-    for ds, label in DATA.items():
-        diff = gaps(grid, ds)
-        lines.append(
-            f"| {label} | {st.mean(diff[:4]):+.2f} | {st.mean(diff[4:]):+.2f} | {st.mean(diff):+.2f} | {sum(g > 0 for g in diff)} / {diff.count(0)} / {sum(g < 0 for g in diff)} |"
-        )
-    lines.extend(
-        [
+    for m, label in MODELS.items():
+        if m == "split":
+            continue
+        row = [label]
+        for d in DATA:
+            diff = gaps(grid, d, m)
+            wins = sum(x > 1e-10 for x in diff)
+            losses = sum(x < -1e-10 for x in diff)
+            row.extend(
+                [f"{st.mean(diff):+.2f}", f"{wins} / {10 - wins - losses} / {losses}"]
+            )
+        lines.append("| " + " | ".join(row) + " |")
+    lines += [
+        "",
+        "![Separate projections versus averaging by split](../docs/differences.svg)",
+        "",
+    ]
+    for d, title in DATA.items():
+        lines += [
+            f"## {title}",
             "",
-            "A positive difference favours separate projections. Differences are computed in percentage points from the unrounded accuracies of two runs with the same graph, split and seed. A tie means exactly equal test accuracy.",
-            "",
-            "![Paired accuracy differences for each of the ten splits](../docs/differences.svg)",
-            "",
+            "| Model (node/mean units) | Parameters | Test accuracy (%) | Macro F1 (%) | Seed SD (pp) |",
+            "|---|---:|---:|---:|---:|",
         ]
-    )
-    for ds, label in DATA.items():
-        lines.extend(
-            [
-                f"## {label}",
-                "",
-                "| Model | Accuracy (%) | Macro F1 (%) |",
-                "|---|---:|---:|",
-            ]
-        )
-        for model, description in MODELS.items():
-            subset = [grid[ds, model, i] for i in range(10)]
+        for m, name in MODELS.items():
+            rows = grid[d, m]
+            acc, f1 = (format_metric(rows, k) for k in ("test_acc", "macro_f1"))
             lines.append(
-                f"| {description} | {format_metric(subset, 'test_acc')} | {format_metric(subset, 'macro_f1')} |"
+                f"| {name} | {int(rows[0]['params']):,} | {acc} | {f1} | {seed_sd(rows):.2f} |"
             )
         lines.append("")
-    lines.extend(
-        [
-            "The tables give means and sample standard deviations across ten overlapping partitions, with one initialisation per partition. These numbers summarise performance on two graphs. They do not estimate uncertainty across new graphs.",
-            "",
-            "## Recompute",
-            "",
-            "Run `python summarize.py results` for both phases, or `python summarize.py results/followup.csv` for the follow-up alone. Run `python build_results.py --check` to check the tables and figure against the CSVs. All three commands use only the Python standard library.",
-            "",
-        ]
-    )
+    lines += [
+        "The splits share nodes. The variation here describes these benchmarks. It cannot establish what caused a difference between the two datasets. Only the validation loss selected training checkpoints. All widths are reported.",
+        "",
+        "The [seed 2026 replication](replication/seed2026.csv) is a separate cross-machine check. The 540 runs also exclude the [original pilot](archive/pilot.csv) and [follow-up](archive/followup.csv). Those used one seed per split. The archived files have overlapping settings with the new experiment and must be analysed separately.",
+        "",
+    ]
     return "\n".join(lines)
 
 
 def chart(grid):
-    diff = {ds: gaps(grid, ds) for ds in DATA}
-    if any(abs(x) > 10 or x < -3 for group in diff.values() for x in group):
-        raise ValueError("Resize the y-axis before drawing these data")
+    """Draw the ten paired effects on a common scale without external packages."""
+    vals = {d: gaps(grid, d) for d in DATA}
+    all_values = [v for group in vals.values() for v in group]
+    lo = min(-2, math.floor((min(all_values) - 0.6) / 2) * 2)
+    hi = max(2, math.ceil((max(all_values) + 0.8) / 2) * 2)
+
+    def y(v):
+        return 347 - 247 * (v - lo) / (hi - lo)
+
     lines = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 436" width="980" height="436" role="img" aria-labelledby="title desc">',
-        '<title id="title">Accuracy difference by official split</title>',
-        '<desc id="desc">Positive values favour separate projections over averaging. Each point represents a paired difference in percentage points.</desc>',
-        '<rect width="980" height="436" fill="#0b1726" rx="16"/>',
-        '<g font-family="Arial, Helvetica, sans-serif" fill="#f3f7fc">',
-        '<text x="32" y="38" font-size="22" font-weight="bold">Separate projections minus early averaging</text>',
-        '<text x="32" y="65" font-size="16" fill="#bed0e1">Test accuracy difference in percentage points</text>',
-        '<g text-anchor="middle" font-size="15">',
-        '<rect x="76" y="106" width="344" height="262" rx="5" fill="#12273c"/>',
-        '<text x="248" y="96" fill="#a9c4d9">Pilot</text>',
-        '<text x="678" y="96" fill="#a9c4d9">Follow-up</text>',
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 420" width="980" height="420" role="img" aria-labelledby="title desc">',
+        '<title id="title">Separate projections minus early averaging</title>',
+        '<desc id="desc">Paired differences in test accuracy for each split, averaged over three seeds. Positive values favour separation.</desc>',
+        '<rect width="980" height="420" rx="13" fill="#0b1726"/>',
+        '<g font-family="Arial, Helvetica, sans-serif" fill="#e8f0f9">',
+        '<text x="30" y="38" font-size="22" font-weight="bold">Separate projections minus early averaging</text>',
+        '<text x="30" y="65" font-size="16" fill="#bbcede">Test accuracy difference in percentage points, averaged over three seeds</text>',
     ]
-    for tick in range(-2, 11, 2):
-        y = 309 - 19 * tick
-        color = "#aac2d5" if tick == 0 else "#254057"
-        lines.extend(
-            [
-                f'<path d="M76 {y}H936" stroke="{color}" stroke-width="1"/>',
-                f'<text x="46" y="{y + 5}" fill="#b1c7d9">{tick}</text>',
-            ]
+    for tick in range(lo, hi + 1, 2):
+        colour = "#a9c1d2" if tick == 0 else "#273e52"
+        lines += [
+            f'<path d="M67 {y(tick):.1f}H952" stroke="{colour}"/>',
+            f'<text x="50" y="{y(tick) + 5:.1f}" font-size="14" text-anchor="end">{tick}</text>',
+        ]
+    for i in SPLITS:
+        lines.append(
+            f'<text x="{110 + 88 * i}" y="374" text-anchor="middle" font-size="15">{i}</text>'
         )
-    for j in range(10):
-        lines.append(f'<text x="{119 + 86 * j}" y="389" fill="#b1c7d9">{j}</text>')
-    lines.append('<text x="506" y="417" fill="#d5e5ed">Official split ID</text></g>')
-    for (ds, label), color, cy in zip(
-        DATA.items(), ["#57e5cf", "#ffb36a"], [32, 61], strict=True
+    lines.append(
+        '<text x="506" y="401" text-anchor="middle" font-size="16">Official split ID</text>'
+    )
+    for (d, title), colour, cy in zip(
+        DATA.items(), ("#57e5cf", "#ffb36a"), (32, 60), strict=True
     ):
-        lines.extend(
-            [
-                f'<circle cx="712" cy="{cy}" r="5" fill="{color}"/>',
-                f'<text x="727" y="{cy + 5}" font-size="16" fill="{color}">{label}</text>',
+        lines += [
+            f'<circle cx="745" cy="{cy}" r="5" fill="{colour}"/>',
+            f'<text x="758" y="{cy + 5}" font-size="16" fill="{colour}">{title}</text>',
+        ]
+        for i, v in enumerate(vals[d]):
+            x = 110 + 88 * i
+            lines += [
+                f'<rect x="{x - 22}" y="{y(v) - 24:.2f}" width="44" height="16" fill="#0b1726"/>',
+                f'<circle cx="{x}" cy="{y(v):.2f}" r="5" fill="{colour}"/>',
+                f'<text x="{x}" y="{y(v) - 11:.2f}" fill="{colour}" font-size="14" text-anchor="middle">{v:+.2f}</text>',
             ]
-        )
-        for i, value in enumerate(diff[ds]):
-            x, y = 119 + 86 * i, 309 - 19 * value
-            lines.append(f'<circle cx="{x}" cy="{y:.2f}" r="5.5" fill="{color}"/>')
-            lines.append(
-                f'<text x="{x}" y="{y - 12:.2f}" font-size="14" text-anchor="middle" fill="{color}">{value:+.2f}</text>'
-            )
     return "\n".join(lines + ["</g></svg>", ""])
+
+
+def save_csv(grid, dest):
+    with dest.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=FIELDS, lineterminator="\n")
+        writer.writeheader()
+        for pair in product(DATA, MODELS):
+            writer.writerows(
+                sorted(grid[pair], key=lambda r: (int(r["split"]), int(r["seed"])))
+            )
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, default=ROOT / "results/runs.csv")
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    data = collect(read_rows(ROOT / "results"))
+    data = collect(read_rows(args.source))
+    if not args.check:
+        save_csv(data, ROOT / "results/runs.csv")
     for name, content in (
         ("results/summary.md", markdown(data)),
         ("docs/differences.svg", chart(data)),

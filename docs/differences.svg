@@ -1,81 +1,97 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 436" width="980" height="436" role="img" aria-labelledby="title desc">
-<title id="title">Accuracy difference by official split</title>
-<desc id="desc">Positive values favour separate projections over averaging. Each point represents a paired difference in percentage points.</desc>
-<rect width="980" height="436" fill="#0b1726" rx="16"/>
-<g font-family="Arial, Helvetica, sans-serif" fill="#f3f7fc">
-<text x="32" y="38" font-size="22" font-weight="bold">Separate projections minus early averaging</text>
-<text x="32" y="65" font-size="16" fill="#bed0e1">Test accuracy difference in percentage points</text>
-<g text-anchor="middle" font-size="15">
-<rect x="76" y="106" width="344" height="262" rx="5" fill="#12273c"/>
-<text x="248" y="96" fill="#a9c4d9">Pilot</text>
-<text x="678" y="96" fill="#a9c4d9">Follow-up</text>
-<path d="M76 347H936" stroke="#254057" stroke-width="1"/>
-<text x="46" y="352" fill="#b1c7d9">-2</text>
-<path d="M76 309H936" stroke="#aac2d5" stroke-width="1"/>
-<text x="46" y="314" fill="#b1c7d9">0</text>
-<path d="M76 271H936" stroke="#254057" stroke-width="1"/>
-<text x="46" y="276" fill="#b1c7d9">2</text>
-<path d="M76 233H936" stroke="#254057" stroke-width="1"/>
-<text x="46" y="238" fill="#b1c7d9">4</text>
-<path d="M76 195H936" stroke="#254057" stroke-width="1"/>
-<text x="46" y="200" fill="#b1c7d9">6</text>
-<path d="M76 157H936" stroke="#254057" stroke-width="1"/>
-<text x="46" y="162" fill="#b1c7d9">8</text>
-<path d="M76 119H936" stroke="#254057" stroke-width="1"/>
-<text x="46" y="124" fill="#b1c7d9">10</text>
-<text x="119" y="389" fill="#b1c7d9">0</text>
-<text x="205" y="389" fill="#b1c7d9">1</text>
-<text x="291" y="389" fill="#b1c7d9">2</text>
-<text x="377" y="389" fill="#b1c7d9">3</text>
-<text x="463" y="389" fill="#b1c7d9">4</text>
-<text x="549" y="389" fill="#b1c7d9">5</text>
-<text x="635" y="389" fill="#b1c7d9">6</text>
-<text x="721" y="389" fill="#b1c7d9">7</text>
-<text x="807" y="389" fill="#b1c7d9">8</text>
-<text x="893" y="389" fill="#b1c7d9">9</text>
-<text x="506" y="417" fill="#d5e5ed">Official split ID</text></g>
-<circle cx="712" cy="32" r="5" fill="#57e5cf"/>
-<text x="727" y="37" font-size="16" fill="#57e5cf">Roman Empire</text>
-<circle cx="119" cy="163.47" r="5.5" fill="#57e5cf"/>
-<text x="119" y="151.47" font-size="14" text-anchor="middle" fill="#57e5cf">+7.66</text>
-<circle cx="205" cy="157.09" r="5.5" fill="#57e5cf"/>
-<text x="205" y="145.09" font-size="14" text-anchor="middle" fill="#57e5cf">+8.00</text>
-<circle cx="291" cy="153.07" r="5.5" fill="#57e5cf"/>
-<text x="291" y="141.07" font-size="14" text-anchor="middle" fill="#57e5cf">+8.21</text>
-<circle cx="377" cy="174.87" r="5.5" fill="#57e5cf"/>
-<text x="377" y="162.87" font-size="14" text-anchor="middle" fill="#57e5cf">+7.06</text>
-<circle cx="463" cy="161.79" r="5.5" fill="#57e5cf"/>
-<text x="463" y="149.79" font-size="14" text-anchor="middle" fill="#57e5cf">+7.75</text>
-<circle cx="549" cy="139.66" r="5.5" fill="#57e5cf"/>
-<text x="549" y="127.66" font-size="14" text-anchor="middle" fill="#57e5cf">+8.91</text>
-<circle cx="635" cy="142.67" r="5.5" fill="#57e5cf"/>
-<text x="635" y="130.67" font-size="14" text-anchor="middle" fill="#57e5cf">+8.75</text>
-<circle cx="721" cy="142.34" r="5.5" fill="#57e5cf"/>
-<text x="721" y="130.34" font-size="14" text-anchor="middle" fill="#57e5cf">+8.77</text>
-<circle cx="807" cy="161.79" r="5.5" fill="#57e5cf"/>
-<text x="807" y="149.79" font-size="14" text-anchor="middle" fill="#57e5cf">+7.75</text>
-<circle cx="893" cy="159.44" r="5.5" fill="#57e5cf"/>
-<text x="893" y="147.44" font-size="14" text-anchor="middle" fill="#57e5cf">+7.87</text>
-<circle cx="712" cy="61" r="5" fill="#ffb36a"/>
-<text x="727" y="66" font-size="16" fill="#ffb36a">Amazon Ratings</text>
-<circle cx="119" cy="320.48" r="5.5" fill="#ffb36a"/>
-<text x="119" y="308.48" font-size="14" text-anchor="middle" fill="#ffb36a">-0.60</text>
-<circle cx="205" cy="332.89" r="5.5" fill="#ffb36a"/>
-<text x="205" y="320.89" font-size="14" text-anchor="middle" fill="#ffb36a">-1.26</text>
-<circle cx="291" cy="306.52" r="5.5" fill="#ffb36a"/>
-<text x="291" y="294.52" font-size="14" text-anchor="middle" fill="#ffb36a">+0.13</text>
-<circle cx="377" cy="330.72" r="5.5" fill="#ffb36a"/>
-<text x="377" y="318.72" font-size="14" text-anchor="middle" fill="#ffb36a">-1.14</text>
-<circle cx="463" cy="309.00" r="5.5" fill="#ffb36a"/>
-<text x="463" y="297.00" font-size="14" text-anchor="middle" fill="#ffb36a">+0.00</text>
-<circle cx="549" cy="289.14" r="5.5" fill="#ffb36a"/>
-<text x="549" y="277.14" font-size="14" text-anchor="middle" fill="#ffb36a">+1.05</text>
-<circle cx="635" cy="282.31" r="5.5" fill="#ffb36a"/>
-<text x="635" y="270.31" font-size="14" text-anchor="middle" fill="#ffb36a">+1.40</text>
-<circle cx="721" cy="345.62" r="5.5" fill="#ffb36a"/>
-<text x="721" y="333.62" font-size="14" text-anchor="middle" fill="#ffb36a">-1.93</text>
-<circle cx="807" cy="245.08" r="5.5" fill="#ffb36a"/>
-<text x="807" y="233.08" font-size="14" text-anchor="middle" fill="#ffb36a">+3.36</text>
-<circle cx="893" cy="346.55" r="5.5" fill="#ffb36a"/>
-<text x="893" y="334.55" font-size="14" text-anchor="middle" fill="#ffb36a">-1.98</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 420" width="980" height="420" role="img" aria-labelledby="title desc">
+<title id="title">Separate projections minus early averaging</title>
+<desc id="desc">Paired differences in test accuracy for each split, averaged over three seeds. Positive values favour separation.</desc>
+<rect width="980" height="420" rx="13" fill="#0b1726"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#e8f0f9">
+<text x="30" y="38" font-size="22" font-weight="bold">Separate projections minus early averaging</text>
+<text x="30" y="65" font-size="16" fill="#bbcede">Test accuracy difference in percentage points, averaged over three seeds</text>
+<path d="M67 347.0H952" stroke="#273e52"/>
+<text x="50" y="352.0" font-size="14" text-anchor="end">-2</text>
+<path d="M67 305.8H952" stroke="#a9c1d2"/>
+<text x="50" y="310.8" font-size="14" text-anchor="end">0</text>
+<path d="M67 264.7H952" stroke="#273e52"/>
+<text x="50" y="269.7" font-size="14" text-anchor="end">2</text>
+<path d="M67 223.5H952" stroke="#273e52"/>
+<text x="50" y="228.5" font-size="14" text-anchor="end">4</text>
+<path d="M67 182.3H952" stroke="#273e52"/>
+<text x="50" y="187.3" font-size="14" text-anchor="end">6</text>
+<path d="M67 141.2H952" stroke="#273e52"/>
+<text x="50" y="146.2" font-size="14" text-anchor="end">8</text>
+<path d="M67 100.0H952" stroke="#273e52"/>
+<text x="50" y="105.0" font-size="14" text-anchor="end">10</text>
+<text x="110" y="374" text-anchor="middle" font-size="15">0</text>
+<text x="198" y="374" text-anchor="middle" font-size="15">1</text>
+<text x="286" y="374" text-anchor="middle" font-size="15">2</text>
+<text x="374" y="374" text-anchor="middle" font-size="15">3</text>
+<text x="462" y="374" text-anchor="middle" font-size="15">4</text>
+<text x="550" y="374" text-anchor="middle" font-size="15">5</text>
+<text x="638" y="374" text-anchor="middle" font-size="15">6</text>
+<text x="726" y="374" text-anchor="middle" font-size="15">7</text>
+<text x="814" y="374" text-anchor="middle" font-size="15">8</text>
+<text x="902" y="374" text-anchor="middle" font-size="15">9</text>
+<text x="506" y="401" text-anchor="middle" font-size="16">Official split ID</text>
+<circle cx="745" cy="32" r="5" fill="#57e5cf"/>
+<text x="758" y="37" font-size="16" fill="#57e5cf">Roman Empire</text>
+<rect x="88" y="120.54" width="44" height="16" fill="#0b1726"/>
+<circle cx="110" cy="144.54" r="5" fill="#57e5cf"/>
+<text x="110" y="133.54" fill="#57e5cf" font-size="14" text-anchor="middle">+7.84</text>
+<rect x="176" y="111.46" width="44" height="16" fill="#0b1726"/>
+<circle cx="198" cy="135.46" r="5" fill="#57e5cf"/>
+<text x="198" y="124.46" fill="#57e5cf" font-size="14" text-anchor="middle">+8.28</text>
+<rect x="264" y="116.18" width="44" height="16" fill="#0b1726"/>
+<circle cx="286" cy="140.18" r="5" fill="#57e5cf"/>
+<text x="286" y="129.18" fill="#57e5cf" font-size="14" text-anchor="middle">+8.05</text>
+<rect x="352" y="134.95" width="44" height="16" fill="#0b1726"/>
+<circle cx="374" cy="158.95" r="5" fill="#57e5cf"/>
+<text x="374" y="147.95" fill="#57e5cf" font-size="14" text-anchor="middle">+7.14</text>
+<rect x="440" y="118.60" width="44" height="16" fill="#0b1726"/>
+<circle cx="462" cy="142.60" r="5" fill="#57e5cf"/>
+<text x="462" y="131.60" fill="#57e5cf" font-size="14" text-anchor="middle">+7.93</text>
+<rect x="528" y="111.94" width="44" height="16" fill="#0b1726"/>
+<circle cx="550" cy="135.94" r="5" fill="#57e5cf"/>
+<text x="550" y="124.94" fill="#57e5cf" font-size="14" text-anchor="middle">+8.25</text>
+<rect x="616" y="108.55" width="44" height="16" fill="#0b1726"/>
+<circle cx="638" cy="132.55" r="5" fill="#57e5cf"/>
+<text x="638" y="121.55" fill="#57e5cf" font-size="14" text-anchor="middle">+8.42</text>
+<rect x="704" y="113.76" width="44" height="16" fill="#0b1726"/>
+<circle cx="726" cy="137.76" r="5" fill="#57e5cf"/>
+<text x="726" y="126.76" fill="#57e5cf" font-size="14" text-anchor="middle">+8.17</text>
+<rect x="792" y="110.12" width="44" height="16" fill="#0b1726"/>
+<circle cx="814" cy="134.12" r="5" fill="#57e5cf"/>
+<text x="814" y="123.12" fill="#57e5cf" font-size="14" text-anchor="middle">+8.34</text>
+<rect x="880" y="117.39" width="44" height="16" fill="#0b1726"/>
+<circle cx="902" cy="141.39" r="5" fill="#57e5cf"/>
+<text x="902" y="130.39" fill="#57e5cf" font-size="14" text-anchor="middle">+7.99</text>
+<circle cx="745" cy="60" r="5" fill="#ffb36a"/>
+<text x="758" y="65" font-size="16" fill="#ffb36a">Amazon Ratings</text>
+<rect x="88" y="279.14" width="44" height="16" fill="#0b1726"/>
+<circle cx="110" cy="303.14" r="5" fill="#ffb36a"/>
+<text x="110" y="292.14" fill="#ffb36a" font-size="14" text-anchor="middle">+0.13</text>
+<rect x="176" y="280.15" width="44" height="16" fill="#0b1726"/>
+<circle cx="198" cy="304.15" r="5" fill="#ffb36a"/>
+<text x="198" y="293.15" fill="#ffb36a" font-size="14" text-anchor="middle">+0.08</text>
+<rect x="264" y="289.23" width="44" height="16" fill="#0b1726"/>
+<circle cx="286" cy="313.23" r="5" fill="#ffb36a"/>
+<text x="286" y="302.23" fill="#ffb36a" font-size="14" text-anchor="middle">-0.36</text>
+<rect x="352" y="284.75" width="44" height="16" fill="#0b1726"/>
+<circle cx="374" cy="308.75" r="5" fill="#ffb36a"/>
+<text x="374" y="297.75" fill="#ffb36a" font-size="14" text-anchor="middle">-0.14</text>
+<rect x="440" y="291.36" width="44" height="16" fill="#0b1726"/>
+<circle cx="462" cy="315.36" r="5" fill="#ffb36a"/>
+<text x="462" y="304.36" fill="#ffb36a" font-size="14" text-anchor="middle">-0.46</text>
+<rect x="528" y="281.27" width="44" height="16" fill="#0b1726"/>
+<circle cx="550" cy="305.27" r="5" fill="#ffb36a"/>
+<text x="550" y="294.27" fill="#ffb36a" font-size="14" text-anchor="middle">+0.03</text>
+<rect x="616" y="257.52" width="44" height="16" fill="#0b1726"/>
+<circle cx="638" cy="281.52" r="5" fill="#ffb36a"/>
+<text x="638" y="270.52" fill="#ffb36a" font-size="14" text-anchor="middle">+1.18</text>
+<rect x="704" y="288.56" width="44" height="16" fill="#0b1726"/>
+<circle cx="726" cy="312.56" r="5" fill="#ffb36a"/>
+<text x="726" y="301.56" fill="#ffb36a" font-size="14" text-anchor="middle">-0.33</text>
+<rect x="792" y="274.55" width="44" height="16" fill="#0b1726"/>
+<circle cx="814" cy="298.55" r="5" fill="#ffb36a"/>
+<text x="814" y="287.55" fill="#ffb36a" font-size="14" text-anchor="middle">+0.35</text>
+<rect x="880" y="307.27" width="44" height="16" fill="#0b1726"/>
+<circle cx="902" cy="331.27" r="5" fill="#ffb36a"/>
+<text x="902" y="320.27" fill="#ffb36a" font-size="14" text-anchor="middle">-1.24</text>
 </g></svg>

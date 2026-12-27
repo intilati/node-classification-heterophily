@@ -4,7 +4,7 @@ import torch
 
 from graph_data import features, operators
 from models import MODELS, WIDTHS, Classifier
-from study import fit, metrics
+from study import fit, metrics, run
 
 torch.set_num_threads(1)
 
@@ -87,6 +87,46 @@ class ModelTests(unittest.TestCase):
             self.assertEqual(original["best_epoch"], changed["best_epoch"])
             self.assertEqual(original["val_ce"], changed["val_ce"])
             self.assertEqual(original["test_acc"] + changed["test_acc"], 1.0)
+
+    def test_seed_list_is_crossed_with_splits(self):
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+
+        from summarize import read_rows
+
+        masks = tuple(
+            m.repeat(10, 1) for m in torch.eye(3, dtype=torch.bool)[:, [0, 0, 1, 2]]
+        )
+        graph = (
+            self.x,
+            torch.tensor([0, 1, 1, 0]),
+            torch.tensor([[0, 1], [1, 2]]),
+            masks,
+        )
+        with (
+            TemporaryDirectory() as output,
+            patch("study.load_graph", return_value=graph),
+        ):
+            run(
+                "example",
+                [0, 1],
+                ["split", "sage"],
+                ".",
+                output,
+                epochs=2,
+                seeds=[14, 15],
+            )
+            rows = read_rows(output)
+            self.assertEqual(len(rows), 8)
+            for kind in ("split", "sage"):
+                pairs = [
+                    (int(r["split"]), int(r["seed"]))
+                    for r in rows
+                    if r["model"] == kind
+                ]
+                self.assertCountEqual(pairs, [(0, 14), (0, 15), (1, 14), (1, 15)])
+            with self.assertRaisesRegex(ValueError, "duplicates"):
+                run("example", [0], ["split"], ".", output, seeds=[1, 1])
 
     def test_invalid_epoch_budget(self):
         with self.assertRaisesRegex(ValueError, "positive"):
