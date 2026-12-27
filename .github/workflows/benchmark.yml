@@ -1,0 +1,57 @@
+name: Reproduce benchmarks
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/benchmark.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[benchmark]')
+    strategy:
+      fail-fast: false
+      matrix:
+        split: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      SPLIT: ${{ matrix.split }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r requirements.txt
+      - name: Train all nine configurations on both datasets
+        run: |
+          python study.py --datasets roman_empire amazon_ratings --splits "$SPLIT" \
+            --models self gcn mix split shuffle sage self48 self16 neighbors \
+            --seeds 2026 2027 2028 --threads 1 --output runs
+      - name: Check coverage and record per-run measurements
+        run: |
+          python summarize.py runs
+          python - <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+          import csv, os, sys
+          from itertools import product
+          from models import MODELS
+          from summarize import read_rows
+          rows = read_rows("runs")
+          keys = {(r["dataset"], r["split"], r["model"], int(r["seed"])) for r in rows}
+          expected = set(product(["roman_empire", "amazon_ratings"], [os.environ["SPLIT"]], MODELS, [2026, 2027, 2028]))
+          assert len(rows) == len(expected) and keys == expected
+          print("```csv")
+          writer = csv.DictWriter(sys.stdout, fieldnames=list(rows[0]), lineterminator="\n")
+          writer.writeheader()
+          writer.writerows(rows)
+          print("```")
+          PY
