@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 320" width="980" height="320" role="img" aria-labelledby="title desc">
+  <title id="title">Two ways to use the same 64 hidden units</title>
+  <desc id="desc">Early averaging combines a node with its neighbourhood mean before a 64-unit projection. The second model projects the two inputs into 32 units each and concatenates them before classification.</desc>
+  <defs>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <path d="M0 22V0H22" fill="none" stroke="#163048" stroke-width=".7"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#b8cfe1"/>
+    </marker>
+  </defs>
+  <rect width="980" height="320" rx="16" fill="#091421"/>
+  <rect width="980" height="320" rx="16" fill="url(#grid)"/>
+  <path d="M490 25V298" stroke="#3b536a"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <g fill="#f1f7ff" font-size="21" font-weight="bold">
+      <text x="245" y="40">Early averaging</text>
+      <text x="735" y="40">Separate projections</text>
+    </g>
+    <g stroke-width="1.5">
+      <path d="M40 63H232V104H40Z M530 63H722V104H530Z M530 131H722V172H530Z" fill="#0b343a" stroke="#39d5bd"/>
+      <path d="M258 63H450V104H258Z M748 63H940V104H748Z M748 131H940V172H748Z" fill="#292342" stroke="#bc9bff"/>
+      <path d="M104 131H386V172H104Z M104 199H386V240H104Z M594 199H876V240H594Z" fill="#152c42" stroke="#7cb6e7"/>
+    </g>
+    <g font-size="17" fill="#e3f6fd">
+      <text x="136" y="90">Node features</text>
+      <text x="354" y="90">Neighbour mean</text>
+      <text x="626" y="90">Node features</text>
+      <text x="844" y="90">Neighbour mean</text>
+      <text x="245" y="158">50 / 50 average</text>
+      <text x="245" y="226">Project to 64 units</text>
+      <text x="626" y="158">Project to 32 units</text>
+      <text x="844" y="158">Project to 32 units</text>
+      <text x="735" y="226">Concatenate to 64 units</text>
+    </g>
+    <g stroke-width="2" fill="none" marker-end="url(#arrow)">
+      <path d="M136 105V128" stroke="#39d5bd"/><path d="M354 105V128" stroke="#bc9bff"/>
+      <path d="M626 105V128" stroke="#39d5bd"/><path d="M844 105V128" stroke="#bc9bff"/>
+      <path d="M626 173V196" stroke="#39d5bd"/><path d="M844 173V196" stroke="#bc9bff"/>
+      <path d="M245 173V196" stroke="#7cb6e7"/>
+      <path d="M245 241V264" stroke="#7cb6e7"/><path d="M735 241V264" stroke="#7cb6e7"/>
+    </g>
+    <g fill="#c7ddf1" font-size="16">
+      <text x="245" y="288">ReLU · Dropout · Linear classifier</text>
+      <text x="735" y="288">ReLU · Dropout · Linear classifier</text>
+    </g>
+  </g>
+</svg>
