@@ -1,3 +1,4 @@
+import re
 import statistics
 import unittest
 from pathlib import Path
@@ -95,3 +96,28 @@ class ComparisonTests(unittest.TestCase):
             self.assertIn(f"| {name} | {scores[0]} | {scores[1]} |", text)
         for d in DATA:
             self.assertIn(f"{statistics.mean(gaps(self.grid, d)):+.2f}", text)
+
+    def test_report_table(self):
+        source = (ROOT / "docs/report.tex").read_text(encoding="utf-8")
+        rows = [
+            line for line in source.splitlines() if "&" in line and r"\score{" in line
+        ]
+        order = [
+            "mix",
+            "split",
+            "shuffle",
+            "self",
+            "self48",
+            "self16",
+            "neighbors",
+            "gcn",
+            "sage",
+        ]
+        for line, model in zip(rows, order, strict=True):
+            actual = re.findall(r"\\score\{([0-9.]+)\}\{([0-9.]+)\}", line)
+            expected = [
+                format_metric(self.grid[d, model], metric)
+                for d in DATA
+                for metric in ("test_acc", "macro_f1")
+            ]
+            self.assertEqual([f"{mean} ± {sd}" for mean, sd in actual], expected)

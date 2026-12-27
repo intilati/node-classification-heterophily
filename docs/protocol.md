@@ -63,6 +63,8 @@ python summarize.py full_runs
 
 Each filename includes the dataset, split, model, seed and epoch count. Repeating the same settings overwrites that run. To check the published [summary](../results/summary.md) and chart against the saved [measurements](../results/runs.csv), run `python build_results.py --check`. To deliberately rebuild those files and the combined CSV from a full rerun, use `python build_results.py --source full_runs`.
 
+The [one-page report](../results/report.pdf) has an editable [LaTeX source](report.tex). From the repository root, compile with `pdflatex -output-directory=results docs/report.tex`. The tests compare each table entry in the source with the CSV.
+
 ### Cross-machine check
 
 The [local replication](../results/replication/seed2026.csv) repeats seed 2026 for every model and split on a second CPU environment using the same package versions and one thread. Across 180 matched pairs the mean absolute accuracy difference was 0.034 percentage points, with a maximum of 0.555. Four pairs selected different checkpoints. The 32/32 advantage over averaging for this seed was +8.05 points on GitHub and +7.99 locally on Roman Empire, and +0.12 and +0.09 respectively on Amazon Ratings. The published tables use only the GitHub runs.
