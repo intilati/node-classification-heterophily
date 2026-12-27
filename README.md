@@ -1,6 +1,6 @@
 # Node Classification Under Heterophily
 
-[![Tests](https://github.com/intilati/when-do-neighbours-help/actions/workflows/tests.yml/badge.svg)](https://github.com/intilati/when-do-neighbours-help/actions/workflows/tests.yml) · [Run in Colab](https://colab.research.google.com/github/intilati/when-do-neighbours-help/blob/main/notebooks/When_Do_Neighbours_Help.ipynb) · [Notebook](notebooks/When_Do_Neighbours_Help.ipynb) · [One-page report](results/report.pdf) · [Results](results/summary.md)
+[![Tests](https://github.com/intilati/node-classification-heterophily/actions/workflows/tests.yml/badge.svg)](https://github.com/intilati/node-classification-heterophily/actions/workflows/tests.yml) · [Run in Colab](https://colab.research.google.com/github/intilati/node-classification-heterophily/blob/main/notebooks/When_Do_Neighbours_Help.ipynb) · [Notebook](notebooks/When_Do_Neighbours_Help.ipynb) · [One-page report](results/report.pdf) · [Results](results/summary.md)
 
 This project investigates whether learning separate representations for node and neighbourhood features improves node classification on heterophilous graphs, where adjacent nodes often have different labels.
 

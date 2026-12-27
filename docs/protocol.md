@@ -50,7 +50,7 @@ For $C$ classes, the eight 64-unit configurations have $301 \times 64 + 65C$ tra
 
 ## Reproduction
 
-The [benchmark run](https://github.com/intilati/when-do-neighbours-help/actions/runs/52128675452) uses Python 3.12, PyTorch 2.7.1+cpu, NumPy 2.3.5 and one CPU thread per job. Each job writes 54 measurements to its summary. Floating-point results may vary by CPU and library version.
+The [benchmark run](https://github.com/intilati/node-classification-heterophily/actions/runs/52128675452) uses Python 3.12, PyTorch 2.7.1+cpu, NumPy 2.3.5 and one CPU thread per job. Each job writes 54 measurements to its summary. Floating-point results may vary by CPU and library version.
 
 From the repository root, after installing the [dependencies](../README.md), use a fresh output directory.
 
@@ -71,4 +71,4 @@ The [local replication](../results/replication/seed2026.csv) repeats seed 2026 f
 
 ### Previous experiment
 
-The original 100-run experiment used five models and seed 2026 plus the split ID. Its [pilot](../results/archive/pilot.csv) and [follow-up](../results/archive/followup.csv) are archived separately. The original [protocol](https://github.com/intilati/when-do-neighbours-help/blob/1bc9ab49a216d721e137cc9ed514b7fad7df0fdd/docs/protocol.md) records the thread settings and run history.
+The original 100-run experiment used five models and seed 2026 plus the split ID. Its [pilot](../results/archive/pilot.csv) and [follow-up](../results/archive/followup.csv) are archived separately. The original [protocol](https://github.com/intilati/node-classification-heterophily/blob/1bc9ab49a216d721e137cc9ed514b7fad7df0fdd/docs/protocol.md) records the thread settings and run history.
