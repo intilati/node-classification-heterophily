@@ -4,7 +4,9 @@
 
 This project investigates whether learning separate representations for node and neighbourhood features improves node classification on heterophilous graphs, where adjacent nodes often have different labels.
 
-The original experiment compared five models on Roman Empire and Amazon Ratings with identical parameter budgets and ten official data splits. The extended study adds GraphSAGE-Mean, varies the number of hidden units assigned to each input and repeats every comparison with three random seeds.
+I wanted to understand whether learning separate representations for a node and its neighbours could improve classification while keeping the number of trainable parameters fixed.
+
+I compared different aggregation methods on two benchmark datasets, Roman Empire and Amazon Ratings, using PyTorch. The experiments also include GCN and GraphSAGE as baselines.
 
 ## When do neighbours help?
 
@@ -67,4 +69,4 @@ To check the published results with the Python standard library alone, run `pyth
 
 ## Related work
 
-[Zhu et al. (2020)](https://arxiv.org/abs/2006.11468) study separate representations for nodes and neighbours. [Kipf and Welling (2017)](https://arxiv.org/abs/1609.02907) and [Hamilton et al. (2017)](https://arxiv.org/abs/1706.02216) describe GCN and GraphSAGE. [Platonov et al. (2023)](https://arxiv.org/abs/2302.11640) provide both datasets and splits. All comparisons here use the same training recipe within this study.
+[Zhu et al. (2020)](https://arxiv.org/abs/2006.11468) study separate representations for nodes and neighbours. [Kipf and Welling (2017)](https://arxiv.org/abs/1609.02907) and [Hamilton et al. (2017)](https://arxiv.org/abs/1706.02216) describe GCN and GraphSAGE. [Platonov et al. (2023)](https://arxiv.org/abs/2302.11640) provide both datasets and splits. 
